@@ -227,7 +227,7 @@ class MainActivity : Activity(), GLSurfaceView.Renderer {
                     LinearLayout.LayoutParams.MATCH_PARENT,
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
-                    topMargin = (14 * density).toInt()
+                    this.topMargin = (14 * density).toInt()
                 }
             )
             addView(
@@ -237,7 +237,7 @@ class MainActivity : Activity(), GLSurfaceView.Renderer {
                     LinearLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
                     gravity = Gravity.CENTER_HORIZONTAL
-                    topMargin = (14 * density).toInt()
+                    this.topMargin = (14 * density).toInt()
                 }
             )
         }
@@ -274,7 +274,7 @@ class MainActivity : Activity(), GLSurfaceView.Renderer {
                     FrameLayout.LayoutParams.WRAP_CONTENT
                 ).apply {
                     gravity = Gravity.BOTTOM or Gravity.CENTER_HORIZONTAL
-                    bottomMargin = bottomMargin
+                    this.bottomMargin = (44 * density).toInt()
                 }
             )
             addView(
