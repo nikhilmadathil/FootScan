@@ -89,6 +89,7 @@ class MainActivity : Activity(), GLSurfaceView.Renderer {
     private var viewportChanged = true
     private var lastDisplayRotation = -1
     private var lastUiUpdateMs = 0L
+    private var scanUnlockedAtMs = 0L
 
     private val captureRequested = AtomicBoolean(false)
     private val isProcessing = AtomicBoolean(false)
@@ -212,6 +213,8 @@ class MainActivity : Activity(), GLSurfaceView.Renderer {
             orientation = LinearLayout.VERTICAL
             setBackgroundColor(Color.rgb(12, 12, 14))
             visibility = View.GONE
+            isClickable = true
+            isFocusable = true
             setPadding(margin, topMargin, margin, bottomMargin)
             addView(
                 resultImageView,
@@ -302,6 +305,8 @@ class MainActivity : Activity(), GLSurfaceView.Renderer {
 
     private fun onScanTapped() {
         if (isProcessing.get()) return
+        if (resultContainer.visibility == View.VISIBLE) return
+        if (SystemClock.elapsedRealtime() < scanUnlockedAtMs) return
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) return
 
         isProcessing.set(true)
@@ -324,8 +329,11 @@ class MainActivity : Activity(), GLSurfaceView.Renderer {
     private fun hideResultAndResumeLive() {
         resultContainer.visibility = View.GONE
         resultImageView.setImageBitmap(null)
-        currentResultBitmap?.recycle()
         currentResultBitmap = null
+        guideOverlay.visibility = View.VISIBLE
+        statusText.visibility = View.VISIBLE
+        scanButton.visibility = View.VISIBLE
+        scanUnlockedAtMs = SystemClock.elapsedRealtime() + 500L
         resetScanButton()
     }
 
@@ -1038,15 +1046,16 @@ class MainActivity : Activity(), GLSurfaceView.Renderer {
 
             if (!isFinishing && !isDestroyed) {
                 runOnUiThread {
-                    currentResultBitmap?.recycle()
-                    currentResultBitmap = outBmp
                     resultImageView.setImageBitmap(outBmp)
+                    currentResultBitmap = outBmp
                     resultTitleText.text = title
                     resultDetailText.text = detail
-                    resultContainer.visibility = View.VISIBLE
-                    scanButton.isEnabled = true
+                    guideOverlay.visibility = View.GONE
+                    statusText.visibility = View.GONE
+                    scanButton.visibility = View.GONE
+                    scanButton.isEnabled = false
                     scanButton.text = "SCAN FOOT"
-                    isProcessing.set(false)
+                    resultContainer.visibility = View.VISIBLE
                 }
             } else {
                 outBmp.recycle()
